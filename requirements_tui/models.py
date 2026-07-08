@@ -54,6 +54,12 @@ class Requirement:
     accepted: bool = True
 
 
+@dataclass(slots=True)
+class ChatMessage:
+    speaker: str
+    content: str
+
+
 def normalize_title(value: str) -> str:
     return " ".join(value.lower().strip().split())
 

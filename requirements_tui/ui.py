@@ -121,9 +121,10 @@ def render_dashboard(
     side_title: str,
     side_lines: list[str],
     events: list[str],
-    message: str,
-    main_height: int = 13,
-    bottom_height: int = 10,
+    message: str | list[str],
+    main_height: int = 15,
+    bottom_height: int = 7,
+    message_title: str = "Command Message",
 ) -> None:
     clear_screen()
     width = min(terminal_width(), 132)
@@ -134,12 +135,13 @@ def render_dashboard(
     for name, status, detail in pipeline:
         pipeline_lines.append(f"{status_text(status):<14} {fit(name, 18)} {fit(detail, left_width - 38)}")
 
+    message_lines = [message] if isinstance(message, str) else message
     top_left = panel("Pipeline", pipeline_lines, left_width, height=9)
     top_right = panel(side_title, side_lines, right_width, height=9)
     main = panel(main_title, main_lines, left_width, height=main_height)
     side = panel("Files", file_lines(), right_width, height=main_height)
-    bottom_left = panel("Events", events[-7:], left_width, height=bottom_height)
-    bottom_right = panel("Message", [message], right_width, height=bottom_height)
+    bottom_left = panel("Events", events[-3:], left_width, height=bottom_height)
+    bottom_right = panel(message_title, message_lines, right_width, height=bottom_height)
 
     for line in join_columns(top_left, top_right):
         print(line)
@@ -151,8 +153,12 @@ def render_dashboard(
 
 def file_lines() -> list[str]:
     docs = []
+    logs = []
     if os.path.isdir("docs"):
-        docs = sorted(name for name in os.listdir("docs") if name.endswith(".md"))[-5:]
-    if not docs:
-        return [color("(empty docs)", Style.DIM)]
-    return docs
+        docs = sorted(name for name in os.listdir("docs") if name.endswith(".md"))[-3:]
+    if os.path.isdir("logs"):
+        logs = sorted(name for name in os.listdir("logs") if name.endswith(".md"))[-2:]
+    items = docs + logs
+    if not items:
+        return [color("(empty)", Style.DIM)]
+    return items
